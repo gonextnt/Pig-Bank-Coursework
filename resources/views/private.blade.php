@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pig Bank - Частным лицам</title>
   <link rel="stylesheet" href="{{ asset('private.css') }}">
+  <script src="{{ asset('deposit-calculator.js') }}" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -46,23 +47,43 @@
         <div class="deposit-layout">
           <article class="calc-card calc-card--deposit">
             <h3>{{ $terms->name }}</h3>
-            <div class="range-field">
-              <span>Допустимая сумма вклада</span>
-              <b>{{ $formatAmount($terms->min_amount_kopecks) }}–{{ $formatAmount($terms->max_amount_kopecks) }} ₽</b>
-            </div>
-            <div class="range-field">
-              <span>Допустимый срок вклада</span>
-              <b>{{ $terms->min_term_months }}–{{ $terms->max_term_months }} мес.</b>
-            </div>
+            <form id="deposit-calculator" class="deposit-calculator" method="get"
+                  action="{{ route('deposits.show') }}#deposits"
+                  data-rate="{{ $terms->rate_bps }}" data-version="{{ $terms->version }}"
+                  data-min-amount="{{ $terms->min_amount_kopecks }}" data-max-amount="{{ $terms->max_amount_kopecks }}">
+              <label class="calculator-field" for="deposit-amount">
+                <strong>Сумма вклада, ₽</strong>
+                <input id="deposit-amount" name="amount" type="text" inputmode="decimal" maxlength="11" required
+                       value="{{ $amount }}" aria-describedby="deposit-amount-range deposit-amount-error"
+                       aria-invalid="{{ $calculationErrors->has('amount') ? 'true' : 'false' }}">
+                <span id="deposit-amount-range">
+                  {{ $formatAmount($terms->min_amount_kopecks) }}–{{ $formatAmount($terms->max_amount_kopecks) }} ₽
+                </span>
+                <span id="deposit-amount-error" class="calculator-error" @if (!$calculationErrors->has('amount')) hidden @endif>{{ $calculationErrors->first('amount') }}</span>
+              </label>
+              <label class="calculator-field" for="deposit-term">
+                <strong>Срок вклада, мес.</strong>
+                <input id="deposit-term" name="term" type="number" min="{{ $terms->min_term_months }}"
+                       max="{{ $terms->max_term_months }}" step="1" required value="{{ $term }}"
+                       aria-describedby="deposit-term-range deposit-term-error"
+                       aria-invalid="{{ $calculationErrors->has('term') ? 'true' : 'false' }}">
+                <span id="deposit-term-range">{{ $terms->min_term_months }}–{{ $terms->max_term_months }} мес.</span>
+                <span id="deposit-term-error" class="calculator-error" @if (!$calculationErrors->has('term')) hidden @endif>{{ $calculationErrors->first('term') }}</span>
+              </label>
+              <button type="submit">Рассчитать</button>
+            </form>
             <img src="{{ asset('assets/business/a8eb48e24dc624b80e703845be511a2affd8a82a.png') }}" alt="">
           </article>
 
           <article class="offer-card">
             <h3>Проценты по вкладу</h3>
-            <ul>
+            <ul aria-live="polite">
               <li><span>Годовая ставка</span><b>{{ $rate }} %</b></li>
+              <li><span>Предварительный доход</span><b id="deposit-income">{{ $estimate ? number_format($estimate['income'] / 100, 2, ',', ' ') . ' ₽' : '—' }}</b></li>
+              <li><span>Итоговая сумма</span><b id="deposit-total">{{ $estimate ? number_format($estimate['total'] / 100, 2, ',', ' ') . ' ₽' : '—' }}</b></li>
             </ul>
             <p>Проценты начисляются на сумму вклада пропорционально сроку. Капитализация не применяется.</p>
+            <p id="deposit-calculate-status" role="status" hidden></p>
           </article>
         </div>
       @else

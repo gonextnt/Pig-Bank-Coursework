@@ -416,6 +416,65 @@ img {
   gap: 12px;
 }
 
+.deposit-calculator {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.calculator-field {
+  display: grid;
+  gap: 5px;
+  color: #303030;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.calculator-field input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #eab6c6;
+  border-radius: 9px;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+}
+
+.calculator-field input[aria-invalid="true"] {
+  border-color: #a1274b;
+}
+
+.calculator-field span {
+  width: fit-content;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #fff;
+}
+
+.calculator-field .calculator-error {
+  color: #a1274b;
+}
+
+.deposit-calculator button {
+  justify-self: start;
+  min-height: 42px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  color: #8e2245;
+  background: #ffd6df;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (min-width: 901px) {
+  .deposits .calc-card--deposit img {
+    left: auto;
+    right: -18px;
+  }
+}
+
 .offer-card a {
   position: absolute;
   left: 22px;
