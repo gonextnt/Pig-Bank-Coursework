@@ -468,6 +468,78 @@ img {
   cursor: pointer;
 }
 
+.calculator-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.calculator-actions #deposit-apply {
+  color: #fff;
+  background: #a1274b;
+}
+
+.application-summary {
+  width: min(100% - 32px, 560px);
+  margin: 48px auto;
+  padding: clamp(20px, 5vw, 36px);
+  border-radius: 26px;
+  color: #303030;
+  background: #fff;
+}
+
+.application-summary h1 {
+  margin: 0;
+  font-size: clamp(25px, 5vw, 31px);
+}
+
+.application-details {
+  margin: 20px 0;
+}
+
+.application-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f1dfe5;
+}
+
+.application-details dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 800;
+}
+
+.application-notice {
+  padding: 12px 16px;
+  border-radius: 10px;
+  color: #841d40;
+  background: #ffe4ed;
+}
+
+.application-summary .calculator-actions {
+  align-items: center;
+  margin-top: 20px;
+}
+
+.application-summary .calculator-actions button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: #a1274b;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.application-summary .calculator-actions a {
+  padding: 10px;
+  color: #841d40;
+  text-decoration: underline;
+}
+
 @media (min-width: 901px) {
   .deposits .calc-card--deposit img {
     left: auto;

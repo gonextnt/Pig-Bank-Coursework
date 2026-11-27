@@ -112,6 +112,11 @@ if (form) {
 
     form.addEventListener('input', () => calculate(250));
     form.addEventListener('submit', (event) => {
+        if (event.submitter?.id === 'deposit-apply') {
+            clearTimeout(timer);
+            pendingRequest?.abort();
+            return;
+        }
         event.preventDefault();
         calculate(0);
     });

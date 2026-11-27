@@ -60,6 +60,13 @@ class SessionController extends Controller
         $request->session()->forget('login_phone');
         $request->session()->put('auth_role', $user->role);
 
+        $intended = $request->session()->pull('url.intended');
+        if ($user->role === User::ROLE_CLIENT
+            && is_string($intended)
+            && str_starts_with($intended, route('applications.confirm').'?')) {
+            return redirect()->to($intended);
+        }
+
         return to_route('cabinet');
     }
 

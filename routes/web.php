@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DepositApplicationController;
 use App\Http\Controllers\DepositTermsController;
 use App\Http\Controllers\SessionController;
 use App\Http\Middleware\EnsureCabinetRole;
@@ -24,4 +25,13 @@ Route::middleware('auth')->group(function () {
     Route::view('/account.html', 'account')->middleware(EnsureCabinetRole::class.':'.User::ROLE_CLIENT)->name('account');
     Route::view('/staff.html', 'account')->middleware(EnsureCabinetRole::class.':'.User::ROLE_EMPLOYEE)->name('staff.account');
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
+
+    Route::middleware(EnsureCabinetRole::class.':'.User::ROLE_CLIENT)->group(function () {
+        Route::get('/applications/confirm', [DepositApplicationController::class, 'confirm'])
+            ->block()->name('applications.confirm');
+        Route::post('/applications', [DepositApplicationController::class, 'store'])
+            ->block()->name('applications.store');
+        Route::get('/applications/{application}/receipt', [DepositApplicationController::class, 'receipt'])
+            ->whereNumber('application')->name('applications.receipt');
+    });
 });

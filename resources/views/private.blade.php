@@ -43,6 +43,10 @@
         <p>Актуальные условия вклада для частных лиц.</p>
       </div>
 
+      @if (session('application_notice'))
+        <p class="application-notice" role="alert">{{ session('application_notice') }}</p>
+      @endif
+
       @if ($terms)
         @php
           $formatAmount = static fn ($kopecks) => number_format($kopecks / 100, $kopecks % 100 === 0 ? 0 : 2, ',', ' ');
@@ -74,7 +78,12 @@
                 <span id="deposit-term-range">{{ $terms->min_term_months }}–{{ $terms->max_term_months }} мес.</span>
                 <span id="deposit-term-error" class="calculator-error" @if (!$calculationErrors->has('term')) hidden @endif>{{ $calculationErrors->first('term') }}</span>
               </label>
-              <button type="submit">Рассчитать</button>
+              <div class="calculator-actions">
+                <button type="submit">Рассчитать</button>
+                @if (!auth()->check() || session('auth_role') === \App\Models\User::ROLE_CLIENT)
+                  <button type="submit" id="deposit-apply" formaction="{{ route('applications.confirm') }}">Подать заявку</button>
+                @endif
+              </div>
             </form>
             <img src="{{ asset('assets/business/a8eb48e24dc624b80e703845be511a2affd8a82a.png') }}" alt="">
           </article>
