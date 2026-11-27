@@ -1,7 +1,5 @@
 @php
   $title = isset($details['id']) ? 'Заявка № ' . $details['id'] : 'Подтверждение заявки';
-  $rate = rtrim(rtrim(number_format($details['rate_bps'] / 100, 2, ',', ' '), '0'), ',');
-  $money = static fn ($kopecks) => number_format($kopecks / 100, 2, ',', ' ') . ' ₽';
 @endphp
 <!DOCTYPE html>
 <html lang="ru">
@@ -28,16 +26,7 @@
       <p class="application-notice" role="alert">{{ session('application_notice') }}</p>
     @endif
 
-    <dl class="application-details">
-      @if (isset($details['id']))
-        <div><dt>Статус</dt><dd>{{ $details['status'] === 'NEW' ? 'Новая' : $details['status'] }}</dd></div>
-      @endif
-      <div><dt>Сумма вклада</dt><dd>{{ $money($details['amount_kopecks']) }}</dd></div>
-      <div><dt>Срок вклада</dt><dd>{{ $details['term_months'] }} мес.</dd></div>
-      <div><dt>Годовая ставка</dt><dd>{{ $rate }} %</dd></div>
-      <div><dt>Расчётный доход</dt><dd>{{ $money($details['income_kopecks']) }}</dd></div>
-      <div><dt>Итоговая сумма</dt><dd>{{ $money($details['total_kopecks']) }}</dd></div>
-    </dl>
+    @include('applications.details')
 
     @isset($confirmationToken)
       <form class="calculator-actions" action="{{ route('applications.store') }}" method="post">
@@ -47,7 +36,7 @@
         <a href="{{ $calculatorUrl }}">Изменить сумму и срок</a>
       </form>
     @else
-      <div class="calculator-actions"><a href="{{ route('account') }}">Вернуться в кабинет</a></div>
+      <div class="calculator-actions"><a href="{{ route('account') }}#my-applications">К моим заявкам</a></div>
     @endisset
   </main>
 </body>

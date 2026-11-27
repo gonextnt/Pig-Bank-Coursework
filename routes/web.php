@@ -22,11 +22,11 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/cabinet', [SessionController::class, 'cabinet'])->name('cabinet');
-    Route::view('/account.html', 'account')->middleware(EnsureCabinetRole::class.':'.User::ROLE_CLIENT)->name('account');
     Route::view('/staff.html', 'account')->middleware(EnsureCabinetRole::class.':'.User::ROLE_EMPLOYEE)->name('staff.account');
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
 
     Route::middleware(EnsureCabinetRole::class.':'.User::ROLE_CLIENT)->group(function () {
+        Route::get('/account.html', [DepositApplicationController::class, 'index'])->name('account');
         Route::get('/applications/confirm', [DepositApplicationController::class, 'confirm'])
             ->block()->name('applications.confirm');
         Route::post('/applications', [DepositApplicationController::class, 'store'])

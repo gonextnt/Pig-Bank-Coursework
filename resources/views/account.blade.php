@@ -36,6 +36,10 @@
         </div>
         <img src="{{ asset('assets/322f7d233a0315a1ff9078c919086508d140242a.png') }}" alt="">
       </section>
+
+      @isset($applications)
+        @include('applications.list')
+      @endisset
     </main>
 
     <footer class="footer">

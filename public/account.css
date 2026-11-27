@@ -103,6 +103,69 @@ img {
   font-weight: 800;
 }
 
+.my-applications {
+  margin: 32px 0 0;
+  scroll-margin-top: 16px;
+}
+
+.my-applications h2 {
+  margin: 0 0 16px;
+  font-size: clamp(24px, 5vw, 32px);
+}
+
+.application-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.application-item,
+.application-empty {
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.application-item h3,
+.application-empty p {
+  margin: 0 0 12px;
+}
+
+.my-applications a {
+  color: #841d40;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.my-applications .application-details {
+  margin: 0;
+  font-size: 14px;
+}
+
+.my-applications .application-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+}
+
+.my-applications .application-details dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+}
+
+.application-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 16px;
+}
+
 main h1 {
   margin: 28px 0 26px;
   font-size: 56px;

@@ -11,6 +11,17 @@ use Illuminate\View\View;
 
 class DepositApplicationController extends Controller
 {
+    public function index(Request $request): View
+    {
+        $applications = DB::table('v_applications_current')
+            ->where('user_id', $request->user()->getKey())
+            ->orderByDesc('id')
+            ->simplePaginate(10, ['id', 'amount_kopecks', 'term_months', 'rate_bps', 'income_kopecks', 'status'])
+            ->fragment('my-applications');
+
+        return view('account', ['applications' => $applications]);
+    }
+
     public function confirm(Request $request, DepositOffer $offer): View|RedirectResponse
     {
         $amount = $request->query('amount');
