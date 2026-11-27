@@ -13,12 +13,18 @@
 
     <section class="auth-card" aria-labelledby="phone-title">
       <h1 id="phone-title">Войти в Pig <span>bank</span></h1>
-      <form class="auth-phone-form" action="{{ route('login.verify') }}">
+      <form class="auth-phone-form" method="post" action="{{ route('login.start') }}">
+        @csrf
         <label class="phone-field">
           <span>+7</span>
-          <input type="tel" name="phone" inputmode="tel" placeholder="(000) 00-00-00" aria-label="Номер телефона">
+          <input type="tel" name="phone" inputmode="tel" placeholder="(000) 000-00-00" aria-label="Номер телефона"
+                 autocomplete="tel-national" maxlength="26" required
+                 @error('phone') aria-invalid="true" aria-describedby="phone-error" @enderror>
         </label>
-        <a class="auth-submit" href="{{ route('login.verify') }}" aria-label="Продолжить">›</a>
+        <button class="auth-submit" type="submit" aria-label="Продолжить">›</button>
+        @error('phone')
+          <p id="phone-error" class="auth-error" role="alert">{{ $message }}</p>
+        @enderror
       </form>
     </section>
   </main>

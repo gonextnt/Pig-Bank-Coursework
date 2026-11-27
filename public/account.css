@@ -81,6 +81,28 @@ img {
   font-weight: 800;
 }
 
+.logout-form {
+  justify-self: end;
+}
+
+.logout-form .login {
+  cursor: pointer;
+}
+
+.cabinet-profile .balance-card__info {
+  max-width: calc(100% - 85px);
+}
+
+.cabinet-profile a {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  color: #632039;
+  background: #fff1f6;
+  font-weight: 800;
+}
+
 main h1 {
   margin: 28px 0 26px;
   font-size: 56px;

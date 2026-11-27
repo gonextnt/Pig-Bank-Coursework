@@ -15,71 +15,27 @@
         <a href="{{ route('business') }}">Бизнесу</a>
       </nav>
       <a class="logo" href="{{ route('home.legacy') }}">Pig <span>bank</span></a>
-      <a class="login" href="{{ route('login.phone') }}">Войти</a>
+      <form class="logout-form" method="post" action="{{ route('logout') }}">
+        @csrf
+        <button type="submit" class="login">Выйти</button>
+      </form>
     </header>
 
     <main>
-      <h1>Добрый день, Иван</h1>
+      @php
+        $employee = session('auth_role') === \App\Models\User::ROLE_EMPLOYEE;
+      @endphp
+      <h1>{{ $employee ? 'Кабинет сотрудника' : 'Кабинет клиента' }}</h1>
 
-      <section class="balance-card" aria-label="Счёт Business">
+      <section class="balance-card cabinet-profile" aria-label="Профиль">
         <div class="balance-card__info">
-          <p>Business</p>
-          <strong>357,92₽</strong>
+          <p>{{ auth()->user()->full_name }}</p>
+          @unless ($employee)
+            <a href="{{ route('deposits.show') }}#deposits">Посмотреть вклады</a>
+          @endunless
         </div>
-        <img src="{{ asset('assets/322f7d233a0315a1ff9078c919086508d140242a.png') }}" alt="Карта Pig Bank">
+        <img src="{{ asset('assets/322f7d233a0315a1ff9078c919086508d140242a.png') }}" alt="">
       </section>
-
-      <div class="dashboard-grid">
-        <section class="operations-card">
-          <h2>Операции по счету в марте</h2>
-          <div class="operations-card__content">
-            <ul class="tags" aria-label="Категории расходов">
-              <li class="tag tag--pink">Цифровые товары 13 000₽</li>
-              <li class="tag tag--rose">Супермаркеты 6 400₽</li>
-              <li class="tag tag--yellow">Такси 3 000₽</li>
-              <li class="tag tag--violet">Одежда и обувь 2 420₽</li>
-              <li class="tag tag--lilac">Цифровые товары 1 600₽</li>
-              <li class="tag tag--gray">Остальное 1 600₽</li>
-            </ul>
-            <div class="donut" aria-label="Итого трат 26 395 рублей">
-              <div class="donut__center">
-                <strong>26 395 ₽</strong>
-                <span>Траты</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <aside class="deposit-promo">
-          <div class="deposit-promo__image">
-            <img src="{{ asset('assets/7448000ae98bdd974a46737fdfd0d2b773be8eaf.png') }}" alt="Помощник Pig Bank">
-          </div>
-          <h2>Открыть вклад</h2>
-          <p>Поможем откладывать по чуть-чуть<br>и копить регулярно</p>
-        </aside>
-
-        <section class="details-card">
-          <h2>Реквизиты</h2>
-          <dl>
-            <dt>Получатель</dt>
-            <dd>Иван Иван Иванович</dd>
-            <dt>Номер счёта</dt>
-            <dd>4000 7000 7000 8000 3000</dd>
-            <dt>БИК</dt>
-            <dd>004 005 004</dd>
-            <dt>Банк получателя</dt>
-            <dd>АО "ПигБанк"</dd>
-            <dt>Корр. счёт</dt>
-            <dd>3000 1000 1000 5000 0004</dd>
-            <dt>ИНН</dt>
-            <dd>7000 1000 70</dd>
-            <dt>КПП</dt>
-            <dd>770 100 700</dd>
-            <dt>Номер договора</dt>
-            <dd>5000 4008 21</dd>
-          </dl>
-        </section>
-      </div>
     </main>
 
     <footer class="footer">

@@ -15,7 +15,11 @@
       <a href="{{ route('business') }}">Бизнесу</a>
     </nav>
     <a class="logo" href="{{ route('home.legacy') }}">Pig <span>bank</span></a>
-    <a class="login" href="{{ route('login.phone') }}">Войти</a>
+    @auth
+      <a class="login" href="{{ route('cabinet') }}">Кабинет</a>
+    @else
+      <a class="login" href="{{ route('login.phone') }}">Войти</a>
+    @endauth
   </header>
 
   <main>
