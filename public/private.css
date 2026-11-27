@@ -534,6 +534,12 @@ img {
   cursor: pointer;
 }
 
+.application-summary .calculator-actions .application-cancel {
+  border: 1px solid #a1274b;
+  color: #841d40;
+  background: #fff;
+}
+
 .application-summary .calculator-actions a {
   padding: 10px;
   color: #841d40;

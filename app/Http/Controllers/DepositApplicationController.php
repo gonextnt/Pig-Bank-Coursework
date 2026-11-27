@@ -130,6 +130,42 @@ class DepositApplicationController extends Controller
         return view('applications.summary', ['details' => (array) $details]);
     }
 
+    public function cancel(Request $request, string $application): RedirectResponse
+    {
+        $userId = $request->user()->getKey();
+        $cancelled = DB::transaction(function () use ($application, $userId) {
+            $ownedApplication = DB::table('applications')
+                ->where('id', $application)
+                ->where('user_id', $userId)
+                ->lockForUpdate()
+                ->first(['id']);
+
+            abort_unless($ownedApplication, 404);
+
+            $status = DB::table('application_status_events')
+                ->where('application_id', $ownedApplication->id)
+                ->orderByDesc('id')
+                ->value('status');
+
+            if ($status !== 'NEW') {
+                return false;
+            }
+
+            DB::table('application_status_events')->insert([
+                'application_id' => $ownedApplication->id,
+                'actor_user_id' => $userId,
+                'status' => 'CANCELLED',
+            ]);
+
+            return true;
+        }, 3);
+
+        return to_route('applications.receipt', $application)->with(
+            'application_notice',
+            $cancelled ? 'Заявка отменена.' : 'Отменить можно только заявку со статусом «Новая».',
+        );
+    }
+
     private function calculatorUrl(mixed $amount = null, mixed $term = null): string
     {
         if ($amount === null && $term === null) {

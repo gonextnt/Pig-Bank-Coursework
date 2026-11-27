@@ -36,7 +36,15 @@
         <a href="{{ $calculatorUrl }}">Изменить сумму и срок</a>
       </form>
     @else
-      <div class="calculator-actions"><a href="{{ route('account') }}#my-applications">К моим заявкам</a></div>
+      <div class="calculator-actions">
+        <a href="{{ route('account') }}#my-applications">К моим заявкам</a>
+        @if ($details['status'] === 'NEW')
+          <form action="{{ route('applications.cancel', $details['id']) }}" method="post">
+            @csrf
+            <button type="submit" class="application-cancel">Отменить заявку</button>
+          </form>
+        @endif
+      </div>
     @endisset
   </main>
 </body>

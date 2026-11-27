@@ -33,5 +33,7 @@ Route::middleware('auth')->group(function () {
             ->block()->name('applications.store');
         Route::get('/applications/{application}/receipt', [DepositApplicationController::class, 'receipt'])
             ->whereNumber('application')->name('applications.receipt');
+        Route::post('/applications/{application}/cancel', [DepositApplicationController::class, 'cancel'])
+            ->whereNumber('application')->name('applications.cancel');
     });
 });
