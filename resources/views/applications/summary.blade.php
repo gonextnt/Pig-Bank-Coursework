@@ -1,5 +1,5 @@
 @php
-  $title = isset($details['id']) ? 'Заявка № ' . $details['id'] : 'Подтверждение заявки';
+  $title = isset($details['id']) ? $type->label() . ' — заявка № ' . $details['id'] : 'Подтверждение заявки · ' . $type->label();
 @endphp
 <!DOCTYPE html>
 <html lang="ru">
@@ -10,15 +10,7 @@
   <link rel="stylesheet" href="{{ asset('private.css') }}">
 </head>
 <body>
-  <header class="topbar">
-    <nav class="topbar__nav" aria-label="Главная навигация">
-      <a href="{{ route('home.legacy') }}">Главная</a>
-      <a href="{{ route('deposits.show') }}">Частным лицам</a>
-      <a href="{{ route('business') }}">Бизнесу</a>
-    </nav>
-    <a class="logo" href="{{ route('home.legacy') }}">Pig <span>bank</span></a>
-    <a class="login" href="{{ route('account') }}">Кабинет</a>
-  </header>
+  @include('partials.topbar')
 
   <main class="application-summary">
     <h1>{{ $title }}</h1>
@@ -37,14 +29,16 @@
       </form>
     @else
       <div class="calculator-actions">
-        <a href="{{ route('account') }}#my-applications">К моим заявкам</a>
+        <a href="{{ route('account', ['product' => $type->value]) }}#my-applications">К моим заявкам</a>
+        <a href="{{ $calculatorUrl }}">Повторить заявку</a>
         @if ($details['status'] === 'NEW')
-          <form action="{{ route('applications.cancel', $details['id']) }}" method="post">
+          <form action="{{ $type->clientRoute('cancel', $details['id']) }}" method="post">
             @csrf
             <button type="submit" class="application-cancel">Отменить заявку</button>
           </form>
         @endif
       </div>
+      @include('applications.history')
     @endisset
   </main>
 </body>

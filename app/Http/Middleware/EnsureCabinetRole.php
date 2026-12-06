@@ -10,7 +10,7 @@ class EnsureCabinetRole
 {
     public function handle(Request $request, Closure $next, string $role): Response
     {
-        abort_unless($request->session()->get('auth_role') === $role, 403);
+        abort_unless($request->user()?->role === $role, 403);
 
         $response = $next($request);
         $response->headers->set('Cache-Control', 'no-store, private');

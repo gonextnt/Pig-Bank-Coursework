@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
@@ -19,4 +20,14 @@ class User extends Authenticatable
     protected $authPasswordName = 'code_hash';
 
     protected $rememberTokenName = '';
+
+    public function depositApplications(): HasMany
+    {
+        return $this->hasMany(DepositApplication::class);
+    }
+
+    public function loanApplications(): HasMany
+    {
+        return $this->hasMany(LoanApplication::class);
+    }
 }

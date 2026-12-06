@@ -411,7 +411,8 @@ img {
   white-space: nowrap;
 }
 
-.deposits .offer-card li {
+.deposits .offer-card li,
+.credits .offer-card li {
   grid-template-columns: 1fr auto;
   gap: 12px;
 }
@@ -474,7 +475,7 @@ img {
   gap: 8px;
 }
 
-.calculator-actions #deposit-apply {
+.calculator-actions [data-apply] {
   color: #fff;
   background: #a1274b;
 }
@@ -486,6 +487,55 @@ img {
   border-radius: 26px;
   color: #303030;
   background: #fff;
+}
+
+.topbar .logout-form {
+  justify-self: end;
+}
+
+.topbar .logout-form .login {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.staff-panel {
+  width: min(100% - 32px, 820px);
+}
+
+.staff-form {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.staff-form select,
+.staff-panel textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #eab6c6;
+  border-radius: 9px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.staff-record,
+.application-history {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #f1dfe5;
+}
+
+.staff-record h2,
+.application-history h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+
+.application-history p {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
 }
 
 .application-summary h1 {
@@ -813,7 +863,8 @@ img {
   }
 
   .login,
-  .logo {
+  .logo,
+  .topbar .logout-form {
     justify-self: center;
   }
 

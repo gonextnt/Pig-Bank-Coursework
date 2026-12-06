@@ -16,10 +16,19 @@ class SessionController extends Controller
     // Хеш случайных данных для сравнимого времени проверки неизвестного номера.
     private const FALLBACK_HASH = '$2y$12$..LWJ1MIpPMWSA3Q9GiHp.8jc9VAu.SrWtamkosfHow8pVoBQDrR2';
 
+    public function create(): View
+    {
+        return view('auth-phone');
+    }
+
     public function start(Request $request): RedirectResponse
     {
         $request->session()->forget('login_phone');
-        $phone = $this->normalizePhone($request->input('phone'));
+        $data = $request->validate(
+            ['phone' => ['required', 'string', 'regex:/\A\+?[0-9() -]{10,25}\z/']],
+            ['phone.*' => self::LOGIN_ERROR],
+        );
+        $phone = $this->normalizePhone($data['phone']);
 
         if ($phone === null) {
             return to_route('login.phone')->withErrors(['phone' => self::LOGIN_ERROR]);
@@ -44,13 +53,13 @@ class SessionController extends Controller
             return to_route('login.phone');
         }
 
-        $code = $request->input('code');
-        if (! is_string($code) || ! preg_match('/\A[0-9]{4}\z/', $code)) {
-            return to_route('login.verify')->withErrors(['code' => self::LOGIN_ERROR]);
-        }
+        $validated = $request->validate(
+            ['code' => ['required', 'string', 'digits:4']],
+            ['code.*' => self::LOGIN_ERROR],
+        );
 
         $user = User::where('phone', $phone)->first();
-        $matches = Hash::check($code, $user?->code_hash ?? self::FALLBACK_HASH);
+        $matches = Hash::check($validated['code'], $user?->code_hash ?? self::FALLBACK_HASH);
 
         if (! $user || ! $matches) {
             return to_route('login.verify')->withErrors(['code' => self::LOGIN_ERROR]);
@@ -58,7 +67,6 @@ class SessionController extends Controller
 
         Auth::login($user);
         $request->session()->forget('login_phone');
-        $request->session()->put('auth_role', $user->role);
 
         $intended = $request->session()->pull('url.intended');
         if ($user->role === User::ROLE_CLIENT
@@ -72,7 +80,7 @@ class SessionController extends Controller
 
     public function cabinet(Request $request): RedirectResponse
     {
-        return to_route(match ($request->session()->get('auth_role')) {
+        return to_route(match ($request->user()->role) {
             User::ROLE_CLIENT => 'account',
             User::ROLE_EMPLOYEE => 'staff.account',
             default => abort(403),
@@ -88,12 +96,8 @@ class SessionController extends Controller
         return to_route('login.phone');
     }
 
-    private function normalizePhone(mixed $phone): ?string
+    private function normalizePhone(string $phone): ?string
     {
-        if (! is_string($phone) || ! preg_match('/\A\+?[0-9() -]{10,25}\z/', $phone)) {
-            return null;
-        }
-
         $digits = preg_replace('/[^0-9]/', '', $phone);
         if (str_starts_with($phone, '+') && ! preg_match('/\A7[0-9]{10}\z/', $digits)) {
             return null;
