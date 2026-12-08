@@ -4,6 +4,7 @@
 
 @section('content')
   <p>{{ $record->user->full_name }} · {{ $record->terms->product->name }} · версия условий № {{ $record->terms->version }}</p>
+  <p>Телефон клиента: {{ $record->user->phone }}</p>
   @include('applications.details', ['details' => $record->details()])
 
   @error('status') <p class="application-notice" role="alert">{{ $message }}</p> @enderror

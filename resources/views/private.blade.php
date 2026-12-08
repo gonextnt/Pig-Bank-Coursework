@@ -11,7 +11,7 @@
   @include('partials.topbar')
 
   <main>
-    <section class="business-hero">
+    <section @class(['business-hero', 'business-hero--dark' => $segment === 'BUSINESS'])>
       <div class="business-hero__content">
         <h1>Pig <span>bank</span></h1>
         <p>{{ $segment === 'BUSINESS' ? 'Для бизнеса' : 'Для частных лиц' }}</p>

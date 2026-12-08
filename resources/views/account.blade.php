@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pig Bank - Личный кабинет</title>
   <link rel="stylesheet" href="{{ asset('account.css') }}">
+  <link rel="stylesheet" href="{{ asset('section-tabs.css') }}">
 </head>
 <body>
   <div class="page-shell">

@@ -26,18 +26,28 @@
     @error('product') <p class="calculator-error">{{ $message }}</p> @enderror
     <div class="calculator-actions">
       <button type="submit">Найти</button>
-      <a href="{{ route('staff.account') }}">Сбросить</a>
+      <a class="filter-reset" href="{{ route('staff.account') }}">Сбросить</a>
     </div>
   </form>
 
-  @forelse ($applications as $application)
-    <article class="staff-record">
-      <h2><a href="{{ route('staff.applications.show', [$type->value, $application->id]) }}">Заявка № {{ $application->id }}</a></h2>
-      <p>{{ $application->user->full_name }} · {{ $application->terms->product->name }} · {{ __('applications.status.' . ($application->latestEvent?->status ?? 'UNKNOWN')) }}</p>
-    </article>
-  @empty
+  @if ($applications->isEmpty())
     <p>Заявки по выбранным фильтрам не найдены.</p>
-  @endforelse
+  @else
+    <ul class="staff-queue" aria-label="Список заявок">
+      @foreach ($applications as $application)
+        @php($status = $application->latestEvent?->status ?? 'UNKNOWN')
+        <li>
+          <a class="staff-queue__card" href="{{ route('staff.applications.show', [$type->value, $application->id]) }}">
+            <span class="staff-queue__details">
+              <strong>Заявка № {{ $application->id }}</strong>
+              <span>{{ $application->user->full_name }} · {{ $application->terms->product->name }}</span>
+            </span>
+            <span class="staff-queue__status" data-status="{{ $status }}">{{ __('applications.status.' . $status) }}</span>
+          </a>
+        </li>
+      @endforeach
+    </ul>
+  @endif
   @if ($applications->hasPages())
     <nav class="calculator-actions" aria-label="Страницы очереди">
       @if ($applications->previousPageUrl()) <a href="{{ $applications->previousPageUrl() }}" rel="prev">Предыдущая</a> @endif

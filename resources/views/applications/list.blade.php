@@ -1,7 +1,7 @@
 <section class="my-applications" id="my-applications" aria-labelledby="my-applications-title">
   <h2 id="my-applications-title">Мои заявки</h2>
 
-  <nav aria-label="Виды заявок">
+  <nav class="section-tabs" aria-label="Виды заявок">
     <a href="{{ route('account') }}#my-applications" @if($type->value === 'deposit') aria-current="page" @endif>Вклады</a>
     <a href="{{ route('account', ['product' => 'loan']) }}#my-applications" @if($type->value === 'loan') aria-current="page" @endif>Кредиты</a>
   </nav>

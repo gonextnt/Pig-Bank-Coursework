@@ -12,7 +12,7 @@
   <main>
     <section class="hero">
       <h1>Pig <span>bank</span></h1>
-      <p>Учебный сервис заявок на вклады и кредиты.</p>
+      <p>Заявки на вклады и кредиты</p>
 
       <div class="hero-art" aria-label="Копилка Pig Bank">
         <img class="hero-art__coin hero-art__coin--top" src="{{ asset('assets/0650de4b311ac8bc6d924da4c96c969aa8fd5bd1.png') }}" alt="">
