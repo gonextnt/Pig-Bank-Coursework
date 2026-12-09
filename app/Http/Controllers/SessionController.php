@@ -13,7 +13,6 @@ class SessionController extends Controller
 {
     private const LOGIN_ERROR = 'Неверный номер телефона или учебный код.';
 
-    // Хеш случайных данных для сравнимого времени проверки неизвестного номера.
     private const FALLBACK_HASH = '$2y$12$..LWJ1MIpPMWSA3Q9GiHp.8jc9VAu.SrWtamkosfHow8pVoBQDrR2';
 
     public function create(): View

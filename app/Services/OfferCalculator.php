@@ -43,7 +43,6 @@ class OfferCalculator
 
     private function deposit(int $amount, int $months, int $rate): array
     {
-        // Половина делителя нужна для округления до ближайшей копейки.
         $income = intdiv($amount * $rate * $months + 60_000, 120_000);
 
         return ['income' => $income, 'total' => $amount + $income];
@@ -56,7 +55,6 @@ class OfferCalculator
             ? $amount / $months
             : $amount * $monthlyRate / (1 - (1 + $monthlyRate) ** -$months);
 
-        // Итог считается до округления одного платежа. Последний платёж может отличаться.
         $total = (int) round($payment * $months);
 
         return ['payment' => (int) round($payment), 'overpayment' => $total - $amount, 'total' => $total];

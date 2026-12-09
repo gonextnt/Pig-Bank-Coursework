@@ -1,4 +1,3 @@
--- Pig Bank. Import into an empty MySQL/MariaDB database selected in phpMyAdmin.
 SET NAMES utf8mb4;
 
 CREATE TABLE users (
