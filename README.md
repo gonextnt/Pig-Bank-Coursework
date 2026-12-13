@@ -7,31 +7,33 @@
 1. Запустите MySQL в XAMPP. Для новой установки создайте пустую базу `pig_bank` с кодировкой `utf8mb4`. Для установленного приложения сделайте резервную копию существующей базы.
 2. Установите зависимости в папке проекта командой `composer install`. На Windows можно использовать `C:/xampp/php/php.exe ../local-tools/composer.phar install`, если Composer доступен как локальный PHAR.
 3. При первой настройке скопируйте `.env.example` в `.env`, укажите параметры MySQL и выполните `php artisan key:generate`. Для существующего приложения сохраните его ключ.
-4. Выполните `php artisan config:clear` и `php artisan migrate`. Миграции создают таблицы на пустой базе или подключают существующую схему из [прежнего SQL](database/sql/05_Pig_Bank_MySQL.sql). Затем они добавляют кредитные таблицы и сегменты.
+4. Выполните `php artisan config:clear`, `php artisan migrate` и `php artisan db:seed --class=ProductTermsSeeder`. Миграции создают таблицы и добавляют кредитную часть к полной схеме из [прежнего SQL](database/sql/05_Pig_Bank_MySQL.sql). Сидер добавляет стартовые продукты и условия. Его можно запускать повторно, существующие продукты и ставки сохранятся.
 5. Для создания учебных пользователей выполните `php artisan db:seed --class=DemoUsersSeeder`. Команда предложит выбрать коды для новых записей и сохранит только хеши. Существующие учётные записи сохраняются.
 6. Выполните `php artisan serve --host=127.0.0.1 --port=8000` и откройте [Pig Bank](http://127.0.0.1:8000).
 
-На сервере техникума укажите выданные параметры подключения в `.env` с `DB_HOST=mysqldb` и корнем сайта в `public`. Для миграций на сервере выполните `php artisan migrate --force` после резервного копирования.
+На сервере техникума укажите выданные параметры подключения в `.env` с `DB_HOST=mysqldb` и корнем сайта в `public`. После резервного копирования выполните `php artisan migrate --force` и `php artisan db:seed --class=ProductTermsSeeder --force`.
 
 ## Функции и код
 
 | № | Сценарий | Маршрут и реализация |
 |---|---|---|
-| 1–2 | Условия вклада и расчёт дохода | GET `/private.html` и `/business.html`, `OfferController::show` |
-| 3 | Учебный вход и выход | GET/POST `/auth-phone.html`, GET/POST `/auth-verify.html`, POST `/logout`, `SessionController` |
+| 1–2 | Условия вклада и расчёт дохода | GET `/private` и `/business`, `OfferController::show` |
+| 3 | Учебный вход и выход | GET/POST `/login`, GET/POST `/login/verify`, POST `/logout`, `SessionController` |
 | 4 | Подача заявки на вклад | GET `/applications/confirm`, POST `/applications`, `ApplicationController` |
-| 5–6 | Список, карточка и отмена своей новой заявки | GET `/account.html`, GET `/applications/{application}/receipt`, POST `/applications/{application}/cancel`. У кредитов адреса карточки и отмены начинаются с `/loan-applications/`. |
-| 7 | Очередь сотрудника с фильтрами | GET `/staff.html`, `StaffApplicationController::index` |
+| 5–6 | Список, карточка и отмена своей новой заявки | GET `/account`, GET `/applications/{application}/receipt`, POST `/applications/{application}/cancel`. У кредитов адреса карточки и отмены начинаются с `/loan-applications/`. |
+| 7 | Очередь сотрудника с фильтрами | GET `/staff`, `StaffApplicationController::index` |
 | 8–9 | Взять заявку в работу, одобрить или отклонить | POST `/staff/{type}/applications/{application}`, `StaffApplicationController::update` |
 | 10 | История статусов | Карточки клиента и сотрудника, связь Eloquent `events` |
 | 11 | Публикация версии условий | GET `/staff/terms`, POST `/staff/{type}/terms/{product}`, `StaffTermsController` |
 | 12 | Повторная подача | Ссылка из карточки переносит сумму и срок в калькулятор. После подтверждения сохраняется новая заявка. |
-| 13–14 | Условия кредита, аннуитетный платёж и переплата | GET `/private.html?product=loan` и `/business.html?product=loan`, `OfferController` и `OfferCalculator` |
+| 13–14 | Условия кредита, аннуитетный платёж и переплата | GET `/private?product=loan` и `/business?product=loan`, `OfferController` и `OfferCalculator` |
 | 15 | Подача заявки на кредит | Те же маршруты подтверждения и сохранения с параметром `product=loan` на шаге подтверждения |
 
 Маршруты находятся в `routes/web.php`, модели и связи в `app/Models`, страницы и общие блоки в `resources/views`. История является источником текущего статуса. Сохранение заявки, переходы статусов и публикация условий выполняются транзакциями.
 
-Одна база содержит общую таблицу пользователей, отдельные таблицы вкладов и кредитов и два SQL-представления для просмотра текущих статусов. Контроллеры читают данные через Eloquent. Ставки хранятся в базисных пунктах, суммы в копейках. Начальные условия новых продуктов демонстрационные, сотрудник может опубликовать другие значения.
+Одна база содержит общую таблицу пользователей и отдельные таблицы вкладов и кредитов. Контроллеры читают данные через Eloquent. При чистой установке SQL-представления не создаются. В ранее развёрнутых базах они сохраняются. Ставки хранятся в базисных пунктах, суммы в копейках. Начальные условия новых продуктов демонстрационные, сотрудник может опубликовать другие значения.
+
+Laravel проверяет суммы, сроки, ставки и переходы статусов перед записью через сайт. Миграции создают внешние ключи и уникальные индексы. В базах, развёрнутых ранее или импортированных из прежнего SQL, уже установленные ограничения `CHECK` сохраняются.
 
 ## Проверка
 

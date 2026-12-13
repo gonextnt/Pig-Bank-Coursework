@@ -7,8 +7,8 @@ use App\Models\DepositApplication;
 use App\Models\LoanApplication;
 use App\Models\LoanProduct;
 use App\Models\User;
+use Database\Seeders\ProductTermsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -16,7 +16,7 @@ class PigBankTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected $dropViews = true;
+    protected $seeder = ProductTermsSeeder::class;
 
     public function test_both_segments_show_database_terms_and_calculate_on_the_server(): void
     {
@@ -52,6 +52,24 @@ class PigBankTest extends TestCase
         $this->get($url)->assertOk()->assertSee('Ежемесячный платёж');
         $this->post(route('logout'))->assertRedirect(route('login.phone'));
         $this->assertGuest();
+    }
+
+    public function test_calculator_validates_amount_and_term_using_the_latest_terms(): void
+    {
+        $offer = LoanProduct::where('code', 'personal')->firstOrFail();
+        $request = ['product' => 'loan', 'amount' => '30000', 'term' => 12];
+        $this->getJson(route('deposits.show', $request))->assertOk();
+
+        $offer->terms()->create(array_replace($offer->currentTerms->attributesToArray(), [
+            'version' => 2,
+            'min_amount_kopecks' => 4_000_000,
+            'max_term_months' => 6,
+        ]));
+
+        $this->getJson(route('deposits.show', $request))
+            ->assertUnprocessable()->assertJsonStructure(['errors' => ['amount', 'term']]);
+        $this->getJson(route('deposits.show', ['product' => 'loan', 'amount' => '40000', 'term' => 6]))
+            ->assertOk()->assertJsonPath('version', 2);
     }
 
     public function test_submission_is_idempotent_and_clients_can_only_cancel_their_own_new_requests(): void
@@ -122,7 +140,7 @@ class PigBankTest extends TestCase
 
             if ($type === 'loan') {
                 $this->actingAs($client)->get(route('loans.receipt', $record))->assertOk()->assertSee('Учебный отказ');
-                $this->assertSame('REJECTED', DB::table('v_loan_applications_current')->where('id', $record->id)->value('status'));
+                $this->assertSame('REJECTED', $record->fresh()->latestEvent->status);
             }
         }
     }
@@ -154,6 +172,25 @@ class PigBankTest extends TestCase
         $this->post(route('applications.store'), ['confirmation_token' => $this->confirm('deposit')])->assertRedirect();
         $this->assertSame(1225, DepositApplication::latest('id')->firstOrFail()->terms->rate_bps);
         $this->assertSame(2, DepositApplication::count());
+    }
+
+    public function test_seeding_preserves_existing_products_and_published_terms(): void
+    {
+        $product = Deposit::where('code', 'standard')->firstOrFail();
+        $product->update(['name' => 'Накопительный вклад']);
+        $original = $product->currentTerms;
+        $original->update(['rate_bps' => 1400]);
+        $published = $product->terms()->create(array_replace($original->getAttributes(), ['version' => 2, 'rate_bps' => 1250]));
+
+        $this->seed(ProductTermsSeeder::class);
+
+        $this->assertSame(2, Deposit::count());
+        $this->assertSame(2, LoanProduct::count());
+        $this->assertSame('Накопительный вклад', $product->fresh()->name);
+        $this->assertSame(2, $product->terms()->count());
+        $this->assertSame(1400, $original->fresh()->rate_bps);
+        $this->assertTrue($published->is($product->fresh()->currentTerms));
+        $this->assertSame(1250, $published->fresh()->rate_bps);
     }
 
     private function confirm(string $type): string
