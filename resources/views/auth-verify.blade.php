@@ -8,7 +8,7 @@
 </head>
 <body>
   <main class="auth-page">
-    <a class="auth-logo" href="{{ route('home.legacy') }}">Pig <span>bank</span></a>
+    <a class="auth-logo" href="{{ route('home') }}">Pig <span>bank</span></a>
     <a class="auth-close" href="{{ route('login.phone') }}" aria-label="Закрыть">×</a>
 
     <section class="auth-card auth-card--verify" aria-labelledby="verify-title">

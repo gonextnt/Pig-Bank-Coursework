@@ -1,6 +1,6 @@
 <header class="topbar">
   <nav class="topbar__nav" aria-label="Главная навигация">
-    <a href="{{ route('home') }}" @if(Route::is('home', 'home.legacy')) aria-current="page" @endif>Главная</a>
+    <a href="{{ route('home') }}" @if(Route::is('home')) aria-current="page" @endif>Главная</a>
     <a href="{{ route('deposits.show') }}" @if(Route::is('deposits.show')) aria-current="page" @endif>Частным лицам</a>
     <a href="{{ route('business') }}" @if(Route::is('business')) aria-current="page" @endif>Бизнесу</a>
   </nav>

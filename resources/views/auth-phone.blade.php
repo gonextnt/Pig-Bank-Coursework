@@ -8,8 +8,8 @@
 </head>
 <body>
   <main class="auth-page">
-    <a class="auth-logo" href="{{ route('home.legacy') }}">Pig <span>bank</span></a>
-    <a class="auth-close" href="{{ route('home.legacy') }}" aria-label="Закрыть">×</a>
+    <a class="auth-logo" href="{{ route('home') }}">Pig <span>bank</span></a>
+    <a class="auth-close" href="{{ route('home') }}" aria-label="Закрыть">×</a>
 
     <section class="auth-card" aria-labelledby="phone-title">
       <h1 id="phone-title">Войти в Pig <span>bank</span></h1>
